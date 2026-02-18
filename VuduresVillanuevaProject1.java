@@ -25,7 +25,8 @@ public class VuduresVillanuevaProject1 {
       //Calling populate method
       populateList(input);
       //Calling infix to postfix
-      inToPost();
+      //inToPost();
+      inToPre();
       print();
    }
 
@@ -93,6 +94,88 @@ public class VuduresVillanuevaProject1 {
          tail = newNode;
       }
    }
+// Converts infix to prefix
+public static void inToPre() {
+
+   //Creating local variables
+   Node prev = null;
+   Node current = head;
+   Node next;
+   //Reversing the linked list
+   while (current != null) {
+      next = current.next;
+      current.next = prev;
+      prev = current;
+      current = next;
+   }
+   head = prev;
+
+   //Assigning current to head
+   current = head;
+   //Reversing all parenthesis in the list
+   while (current != null) {
+      if (current.data == '(')
+         current.data = ')';
+      else if (current.data == ')')
+         current.data = '(';
+      current = current.next;
+   }
+
+   //Assigning variables the same way as done in inToPost
+   current = head;
+   head = null;
+   tail = null;
+   top = null;
+   //Looping through the linked list
+   while (current != null) {
+      //Gets the current character
+      char ch = current.data;
+      //Pushes if it's a letter or digit
+      if (Character.isLetterOrDigit(ch)) {
+         addNode(ch);
+      }
+      else if (ch == '(') {
+         //Pushes if open parenthesis
+         push(ch);
+      }
+      else if (ch == ')') {
+         //Collapses parenthesis when closed
+         while (!isEmpty() && peek() != '(') {
+            addNode(pop());
+         }
+         pop();
+      }
+      else {
+         //Evaluating operator precedence
+         while (!isEmpty() &&
+               (precedence(peek()) > precedence(ch) ||
+               (precedence(peek()) == precedence(ch) && ch == '^'))) {
+            addNode(pop());
+         }
+         push(ch);
+      }
+      //Next item
+      current = current.next;
+   }
+   //Removes remaining items from the linked list
+   while (!isEmpty()) {
+      addNode(pop());
+   }
+
+   //Changing variables to reverse
+   prev = null;
+   current = head;
+   //Reversing list order
+   while (current != null) {
+      next = current.next;
+      current.next = prev;
+      prev = current;
+      current = next;
+   }
+   //Updating head
+   head = prev;
+}
+
    //Converts infix to postfix
    public static void inToPost() {
       //Getting front value
